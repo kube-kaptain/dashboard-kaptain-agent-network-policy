@@ -1,0 +1,38 @@
+# Admits the dashboard agent to every pod in the namespace, on any TCP port,
+# so that it can try each workload's Service.
+#
+# A NetworkPolicy isolates every pod it selects: once a pod is selected, all
+# ingress that no policy names is denied. This one selects every pod. So in a
+# namespace where pods are not already isolated it cuts them off from
+# everything but the agent. Use it only where every pod is isolated already.
+# See the README.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ${ProjectName}
+  namespace: ${Environment}
+  labels:
+    app: ${ProjectName}
+    app.kubernetes.io/name: ${ProjectName}
+    app.kubernetes.io/version: "${Version}"
+    app.kubernetes.io/managed-by: Kaptain
+    app.kubernetes.io/part-of: ${ProductName}
+    kaptain.org/environment: ${Environment}
+    kaptain.org/product: ${ProductName}
+    kaptain.org/project-name: ${ProjectName}
+    kaptain.org/version: "${Version}"
+    kaptain.org/owner: kube-kaptain
+  annotations:
+    kaptain.org/source-repository: kube-kaptain/dashboard-kaptain-agent-network-policy
+    kaptain.org/generated-by: Hand-authored
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              kaptain.org/project-name: dashboard-kaptain-agent
+      ports:
+        - protocol: TCP
